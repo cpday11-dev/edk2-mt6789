@@ -187,11 +187,15 @@ def compile_boot_shim (boot_shim_config: dict, fd_config: dict) -> bool:
 
     # Get Kernel Header Flag
     requires_kernel_header = boot_shim_config.get ("requires_kernel_header", False)
+    zero_text_offset       = boot_shim_config.get ("zero_text_offset", False)
+    lk_fdt_handoff_base    = boot_shim_config.get ("lk_fdt_handoff_base", 0)
 
     # Set Compile Command
     cmd = [
         "make",
         f"REQUIRES_KERNEL_HEADER={int (requires_kernel_header)}",
+        f"ZERO_TEXT_OFFSET={int (zero_text_offset)}",
+        f"LK_FDT_HANDOFF_BASE={hex (lk_fdt_handoff_base)}",
         f"FD_BASE={fd_base}",
         f"FD_SIZE={fd_size}"
     ]
@@ -274,6 +278,7 @@ def create_android_boot_img (ctx: BuildContext, image_kernel_config: dict, image
         return False
 
     # Check Kernel Compression Type
+    uefi_fd_lz4 = fv_path / (f"{uefi_fd.name}.lz4")
     match kernel_compression:
         # Use GZIP Compression
         case "gzip":
@@ -286,6 +291,12 @@ def create_android_boot_img (ctx: BuildContext, image_kernel_config: dict, image
                 logger.error (e)
                 return False
 
+        # Use LZ4 Legacy Compression (MediaTek LK native)
+        case "lz4":
+            if subprocess.run (["lz4", "-l", "-9", "-f", str (uefi_fd), str (uefi_fd_lz4)]).returncode != 0:
+                logger.error ("Failed to LZ4-Compress UEFI FD File!")
+                return False
+
         # Use No Compression
         case "none":
             pass
@@ -295,7 +306,10 @@ def create_android_boot_img (ctx: BuildContext, image_kernel_config: dict, image
             return False
 
     # Update UEFI FD Path
-    uefi_fd = uefi_fd if kernel_compression == "none" else uefi_fd_gz
+    if kernel_compression == "gzip":
+        uefi_fd = uefi_fd_gz
+    elif kernel_compression == "lz4":
+        uefi_fd = uefi_fd_lz4
 
     # Check DTB Append Flag
     if image_kernel_config.get ("append_dtb"):
@@ -328,9 +342,10 @@ def create_android_boot_img (ctx: BuildContext, image_kernel_config: dict, image
     cmd = [
         sys.executable, str (mkbootimg),
         "--kernel",     str (android_kernel),
-        "--ramdisk",    "Resources/ramdisk",
         "-o",           output_file_name
     ]
+    if not image_config.get ("no_ramdisk", False):
+        cmd.extend (["--ramdisk", "Resources/ramdisk"])
 
     # mkbootimg Argument Map
     argument_map = {
