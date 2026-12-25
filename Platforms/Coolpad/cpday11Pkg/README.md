@@ -30,8 +30,8 @@ Install the build toolchain and utilities on x86_64 Linux:
 
 ```bash
 # 1. Clone this repository (branch: cpday11)
-git clone --branch cpday11 https://github.com/cpday11-dev/Mu-Silicium.git
-cd Mu-Silicium
+git clone --branch cpday11 https://github.com/cpday11-dev/edk2-mt6789.git
+cd edk2-mt6789
 
 # 2. Create an isolated Python virtual environment for Project Mu stuart tools
 python3 -m venv .venv
