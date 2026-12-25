@@ -68,8 +68,50 @@ FrameBufferGopBlt (
   // Raise TPL Level
   Tpl = gBS->RaiseTPL (TPL_NOTIFY);
 
-  // Draw to Frame Buffer
-  Status = FrameBufferBlt (FrameBufferConfiguration, BltBuffer, BltOperation, SourceX, SourceY, DestinationX, DestinationY, Width, Height, Delta);
+  //
+  // Draw to Frame Buffer.
+  // On 32-bit BGRA displays whose hardware scanout (e.g. MediaTek DISP_OVL0)
+  // keeps ARGB8888 per-pixel alpha active, force byte 3 (Alpha/Reserved) to
+  // 0xFF so UEFI GOP callers that leave Reserved=0x00 (GraphicsConsoleDxe,
+  // HiiFont, BootLogo, systemd-boot, UEFI Shell) render at 100% opacity.
+  //
+  if ((This->Mode->Info->PixelFormat == PixelBlueGreenRedReserved8BitPerColor) &&
+      ((BltOperation == EfiBltVideoFill) || (BltOperation == EfiBltBufferToVideo)))
+  {
+    UINTN  HRes   = This->Mode->Info->HorizontalResolution;
+    UINTN  VRes   = This->Mode->Info->VerticalResolution;
+    UINTN  Stride = This->Mode->Info->PixelsPerScanLine;
+
+    if ((BltBuffer == NULL) ||
+        (Width == 0) || (Height == 0) ||
+        (DestinationX + Width > HRes) ||
+        (DestinationY + Height > VRes))
+    {
+      Status = EFI_INVALID_PARAMETER;
+    } else if (BltOperation == EfiBltVideoFill) {
+      UINT32  Pixel32   = (*(CONST UINT32 *)BltBuffer) | 0xFF000000U;
+      UINT32  *FbBase32 = (UINT32 *)(UINTN)This->Mode->FrameBufferBase;
+      for (UINTN Row = 0; Row < Height; Row++) {
+        SetMem32 (FbBase32 + (DestinationY + Row) * Stride + DestinationX, Width * sizeof (UINT32), Pixel32);
+      }
+
+      Status = EFI_SUCCESS;
+    } else {
+      UINTN   SrcDelta  = (Delta == 0) ? (Width * sizeof (EFI_GRAPHICS_OUTPUT_BLT_PIXEL)) : Delta;
+      UINT32  *FbBase32 = (UINT32 *)(UINTN)This->Mode->FrameBufferBase;
+      for (UINTN Row = 0; Row < Height; Row++) {
+        CONST UINT32  *SrcRow = (CONST UINT32 *)((CONST UINT8 *)BltBuffer + (SourceY + Row) * SrcDelta) + SourceX;
+        UINT32        *DstRow = FbBase32 + (DestinationY + Row) * Stride + DestinationX;
+        for (UINTN Col = 0; Col < Width; Col++) {
+          DstRow[Col] = SrcRow[Col] | 0xFF000000U;
+        }
+      }
+
+      Status = EFI_SUCCESS;
+    }
+  } else {
+    Status = FrameBufferBlt (FrameBufferConfiguration, BltBuffer, BltOperation, SourceX, SourceY, DestinationX, DestinationY, Width, Height, Delta);
+  }
 
   // Restore TPL Level
   gBS->RestoreTPL (Tpl);
@@ -157,6 +199,13 @@ SetFrameBufferModeDetails (
   IN UINT32               Height,
   IN UINT32               ColorDepth)
 {
+  UINT32 Stride;
+
+  Stride = FixedPcdGet32 (PcdFrameBufferStride);
+  if (Stride < Width) {
+    Stride = Width;
+  }
+
   // Set Info Size
   mFrameBuffer.Mode->SizeOfInfo = sizeof (EFI_GRAPHICS_OUTPUT_MODE_INFORMATION);
 
@@ -166,7 +215,7 @@ SetFrameBufferModeDetails (
 
   // Set Frame Buffer Range
   mFrameBuffer.Mode->FrameBufferBase = BaseAddress;
-  mFrameBuffer.Mode->FrameBufferSize = Width * Height * (ColorDepth / 8);
+  mFrameBuffer.Mode->FrameBufferSize = Stride * Height * (ColorDepth / 8);
 
   // Set Mode Info Version
   mFrameBuffer.Mode->Info->Version = 0;
@@ -174,7 +223,7 @@ SetFrameBufferModeDetails (
   // Set Frame Buffer Infos
   mFrameBuffer.Mode->Info->HorizontalResolution = Width;
   mFrameBuffer.Mode->Info->VerticalResolution   = Height;
-  mFrameBuffer.Mode->Info->PixelsPerScanLine    = Width;
+  mFrameBuffer.Mode->Info->PixelsPerScanLine    = Stride;
 
   // Set Pixel Format
   switch (ColorDepth) {

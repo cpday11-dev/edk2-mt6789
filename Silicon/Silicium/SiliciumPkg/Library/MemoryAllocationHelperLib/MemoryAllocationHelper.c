@@ -48,13 +48,13 @@ MapMemoryRegion (
   switch (Type) {
     case EfiConventionalMemory:
       MemoryType         = EfiGcdMemoryTypeSystemMemory;
-      MemoryAttribute[0] = ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK;
+      MemoryAttribute[0] = EFI_MEMORY_WB;
       MemoryAttribute[1] = EFI_MEMORY_WB;
       break;
 
     case EfiMemoryMappedIO:
       MemoryType         = EfiGcdMemoryTypeMemoryMappedIo;
-      MemoryAttribute[0] = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
+      MemoryAttribute[0] = EFI_MEMORY_UC;
       MemoryAttribute[1] = EFI_MEMORY_UC;
       break;
 
