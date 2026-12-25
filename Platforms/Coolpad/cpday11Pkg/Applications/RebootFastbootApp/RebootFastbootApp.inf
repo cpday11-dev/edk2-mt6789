@@ -1,0 +1,20 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = RebootFastbootApp
+  FILE_GUID                      = 8B7C2D14-9E4A-4C32-A15F-3D6E8B9C2A11
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = RebootFastbootMain
+
+[Sources]
+  RebootFastbootApp.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  cpday11Pkg/cpday11.dec
+
+[LibraryClasses]
+  IoLib
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiRuntimeServicesTableLib

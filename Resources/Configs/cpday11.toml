@@ -1,0 +1,30 @@
+#
+# Boot Shim Configs (MediaTek LK chainload: text_offset=0 + LK FDT handoff)
+#
+[boot_shim]
+requires_kernel_header = true
+zero_text_offset       = true
+lk_fdt_handoff_base    = 0x52440000
+
+#
+# UEFI FD Configs (clean DRAM window 0x52000000..0x7E000000, avoiding LK/BL31/aee_lk)
+#
+[uefi_fd]
+base = 0x52000000
+size = 0x400000
+
+#
+# Android Boot Image Kernel Configs
+#
+[boot_image_kernel]
+kernel_compression = "lz4"
+append_dtb         = false
+
+#
+# Android Boot Image Configs (Coolpad CPDAY11 stock LK Header v4)
+#
+[boot_image]
+header_version = 4
+os_version     = "16.0.0"
+os_patch_level = "2026-08"
+no_ramdisk     = true

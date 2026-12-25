@@ -1,0 +1,19 @@
+##
+#  Coolpad CPDAY11 (MediaTek MT6789 / Helio G99) Platform Package Declaration
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION              = 0x00010005
+  PACKAGE_NAME                   = cpday11Pkg
+  PACKAGE_GUID                   = 9C4D1E72-5A8B-4F31-9B14-6E2D8C7A4B11
+  PACKAGE_VERSION                = 0.1
+
+[Includes]
+  Include
+
+[Guids]
+  gCpday11PkgTokenSpaceGuid      = { 0x6F2A84D1, 0x3C9E, 0x4B57, { 0x8A, 0x12, 0x9D, 0x4E, 0x7C, 0x5B, 0x11, 0x01 } }
+  gCpday11FdtBlobFileGuid        = { 0x25462CDA, 0x221F, 0x47DF, { 0xAC, 0x1D, 0x25, 0x9C, 0xFA, 0xA4, 0xE3, 0x26 } }
+  gCpday11RebootFastbootAppGuid  = { 0x8B7C2D14, 0x9E4A, 0x4C32, { 0xA1, 0x5F, 0x3D, 0x6E, 0x8B, 0x9C, 0x2A, 0x11 } }

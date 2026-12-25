@@ -1,0 +1,23 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PlatformBootOptionsLib
+  FILE_GUID                      = 6A84B1C3-2D5F-4E92-8C31-7F4B9A2E5105
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = PlatformBootOptionsLib
+
+[Sources]
+  PlatformBootOptionsLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ShellPkg/ShellPkg.dec
+  SiliciumPkg/SiliciumPkg.dec
+  cpday11Pkg/cpday11.dec
+
+[LibraryClasses]
+  MemoryAllocationLib
+
+[Guids]
+  gUefiShellFileGuid
+  gCpday11RebootFastbootAppGuid

@@ -1,0 +1,34 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = LkFdtDxe
+  FILE_GUID                      = 1D93A7E5-4B28-4C6F-A912-8E4C7D2B1F08
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = LkFdtDxeEntry
+
+[Sources]
+  LkFdtDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  cpday11Pkg/cpday11.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DxeServicesLib
+  FdtLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gDtFixupProtocolGuid
+
+[Guids]
+  gFdtTableGuid
+  gCpday11FdtBlobFileGuid
+
+[Depex]
+  TRUE
