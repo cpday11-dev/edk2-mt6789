@@ -1,4 +1,14 @@
-# Project Silicium UEFI for ARM64-Based Devices
+# Project Silicium UEFI — Coolpad CPDAY11 (`MT6789`) Fork
+
+This fork of [Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium) adds full LK-chainloaded EDK2 / Project Mu UEFI firmware support for **Coolpad CPDAY11 (MediaTek MT6789 / Helio G99)** on the `cpday11` branch (default bootloader for [Nura Duranium / Mainline Linux 7.4](https://github.com/cpday11-dev/docs)).
+
+- **Device Port Documentation & Build Guide**: [Platforms/Coolpad/cpday11Pkg/README.md](Platforms/Coolpad/cpday11Pkg/README.md)
+- **One-Command Build & Image Packager**: [`./build_cpday11.sh`](build_cpday11.sh) (`RELEASE` / `DEBUG` → Android Boot Header v4 `boot_edk2_*.img` + `vendor_boot_edk2.img`)
+- **Upstream Submodules**: Unmodified — all Project Mu / EDK2 submodules (`Common/Mu`, `Common/Mu_OEM_Sample`, `Mu_Basecore`, `Silicium-ACPI`, `openssl`) point directly to their upstream repositories.
+
+---
+
+## Upstream Project Silicium README
 
 <!-- ![Banner](https://github.com/Project-Silicium/Mu-Silicium/blob/main/Resources/Pictures/Banner.png) -->
 
